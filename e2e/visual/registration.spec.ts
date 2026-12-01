@@ -23,14 +23,17 @@ import {
   completeTransactions,
   connectButton,
   expect,
+  matchDialog,
   matchLastingScreen,
   matchScreen,
   matchTransactionDialog,
+  NAME_CHECK,
   networkFeeEstimated,
   scrollTermsToEnd,
   TERMS_TITLE,
   test,
   transactionDialog,
+  UNAVAILABLE_LABEL,
   type App,
 } from './fixtures'
 
@@ -123,6 +126,48 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
   await expect(page.getByText(`Register ${label}.${TLD}`, { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, label, 'reregistration')
   expect(await subnameHolderOf(`mobile.${label}.${TLD}`)).toBe(zeroAddress)
+})
+
+test('registration of a name that the store does not sell', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/${UNAVAILABLE_LABEL}.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('name-unavailable')).toContainText(
+    `${UNAVAILABLE_LABEL}.${TLD} is not available`,
+  )
+  await expect(page.getByTestId('next-button')).toHaveCount(0)
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'unavailable-pricing.png')
+})
+
+test('registration while the name cannot be checked', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await page.route(NAME_CHECK, (route) => route.abort())
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('name-check-failed')).toBeVisible()
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'unchecked-pricing.png')
+  await page.unroute(NAME_CHECK)
+  await page.getByTestId('name-check-failed').getByRole('button').click()
+  await expect(page.getByTestId('next-button')).toHaveText('Next')
+  await expect(page.getByTestId('next-button')).toBeEnabled()
+})
+
+test('registration of a name made unavailable before its commit', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await page.route(NAME_CHECK, (route) => route.fulfill({ json: { unavailable: true } }))
+  await advance(300n)
+  await app.syncClock()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await expect(transactionDialog(page)).toContainText(`freshname.${TLD} is not available.`)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'unavailable-commit')
 })
 
 test('pricing while public sales are closed', async ({ page, app }) => {
