@@ -1,7 +1,7 @@
 import { ProfileRecord } from '@app/constants/profileRecordOptions'
 import { SIMPLEX_LINK_SEPARATOR, SIMPLEX_MAX_LINKS } from '@app/constants/simplex'
 import { supportedSimplexRecordKeys } from '@app/constants/supportedSimplexRecordKeys'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 export const parseRegisterLink = (asPath: string) => {
   const fragmentIndex = asPath.indexOf('#')

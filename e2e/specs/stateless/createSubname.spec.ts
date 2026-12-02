@@ -2,6 +2,8 @@ import { expect } from '@playwright/test'
 
 import { test } from '../../../playwright/index'
 
+const contact = 'https://smp1.example.im/a#e2etestsubnamecontactkeyaaaaaaaaaaaaaaaaaaaa'
+
 test('should not show add subname button when the connected wallet is the registrant but not the controller', async ({
   page,
   login,
@@ -123,9 +125,7 @@ test('should allow creating a subname', async ({ page, makeName, login, makePage
   await page.getByTestId('profile-record-option-name').click()
   await page.getByTestId('profile-record-option-description').click()
   await page.getByTestId('add-profile-records-button').click()
-  await page
-    .getByTestId('multi-url-field-simplex.contact-input-0')
-    .fill('https://smp1.example.im/sub#H1')
+  await page.getByTestId('multi-url-field-simplex.contact-input-0').fill(contact)
   await page.getByTestId('profile-record-input-input-name').fill('Test Name')
   await page
     .getByTestId('profile-record-input-description')
@@ -142,9 +142,7 @@ test('should allow creating a subname', async ({ page, makeName, login, makePage
 
   await expect(recordsPage.getRecordValue('text', 'name')).toHaveText('Test Name')
   await expect(recordsPage.getRecordValue('text', 'description')).toHaveText('New profile')
-  await expect(recordsPage.getRecordValue('text', 'simplex.contact')).toHaveText(
-    'https://smp1.example.im/sub#H1',
-  )
+  await expect(recordsPage.getRecordValue('text', 'simplex.contact')).toHaveText(contact)
 })
 
 test('should allow creating a subnames if the user is the wrapped owner', async ({
@@ -175,9 +173,7 @@ test('should allow creating a subnames if the user is the wrapped owner', async 
   await page.getByTestId('profile-record-option-name').click()
   await page.getByTestId('profile-record-option-description').click()
   await page.getByTestId('add-profile-records-button').click()
-  await page
-    .getByTestId('multi-url-field-simplex.contact-input-0')
-    .fill('https://smp1.example.im/sub#H1')
+  await page.getByTestId('multi-url-field-simplex.contact-input-0').fill(contact)
   await page.getByTestId('profile-record-input-input-name').fill('Test Name')
   await page
     .getByTestId('profile-record-input-description')
@@ -193,9 +189,7 @@ test('should allow creating a subnames if the user is the wrapped owner', async 
   await recordsPage.goto(subname)
   await expect(recordsPage.getRecordValue('text', 'name')).toHaveText('Test Name')
   await expect(recordsPage.getRecordValue('text', 'description')).toHaveText('New profile')
-  await expect(recordsPage.getRecordValue('text', 'simplex.contact')).toHaveText(
-    'https://smp1.example.im/sub#H1',
-  )
+  await expect(recordsPage.getRecordValue('text', 'simplex.contact')).toHaveText(contact)
 })
 
 test('should not allow adding a subname that already exists', async ({

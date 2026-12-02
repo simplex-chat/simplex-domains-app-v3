@@ -31,7 +31,7 @@ import { useResolverStatus } from '@app/hooks/resolver/useResolverStatus'
 import { useIsWrapped } from '@app/hooks/useIsWrapped'
 import { useProfile } from '@app/hooks/useProfile'
 import { ProfileEditorForm, useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 import { makeIntroItem } from '@app/transaction-flow/intro'
 import { createTransactionItem, TransactionItem } from '@app/transaction-flow/transaction'
 import TransactionLoader from '@app/transaction-flow/TransactionLoader'
@@ -175,7 +175,7 @@ const ProfileEditor = ({ data = {}, transactions = [], dispatch, onDismiss }: Pr
     errorForRecordAtIndex,
     isDirtyForRecordAtIndex,
     hasErrors,
-  } = useProfileEditorForm(existingRecords)
+  } = useProfileEditorForm(existingRecords, existingRecords)
 
   // Update profile records if transaction data exists
   const [isRecordsUpdated, setIsRecordsUpdated] = useState(false)
@@ -487,6 +487,7 @@ const ProfileEditor = ({ data = {}, transactions = [], dispatch, onDismiss }: Pr
                       setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                         shouldDirty: true,
                         shouldTouch: true,
+                        shouldValidate: true,
                       })
                     }}
                   />

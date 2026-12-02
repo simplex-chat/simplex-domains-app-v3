@@ -26,6 +26,7 @@ const AdvancedEditorTabContent = ({
   tab,
   hasAbiInterface,
   setValue,
+  validatorForTextKey,
 }: Props) => {
   const { t } = useTranslation('profile')
 
@@ -49,7 +50,7 @@ const AdvancedEditorTabContent = ({
                   removeTextKey(key, false)
                   clearErrors([`text.${key}`])
                 }}
-                {...register(`text.${key}`, {})}
+                {...register(`text.${key}`, { validate: validatorForTextKey(key) })}
               />
             ))}
             {newTextKeys.map((key) => (
@@ -74,7 +75,7 @@ const AdvancedEditorTabContent = ({
                     keepTouched: false,
                   })
                 }}
-                {...register(`text.${key}`, {})}
+                {...register(`text.${key}`, { validate: validatorForTextKey(key) })}
               />
             ))}
           </>

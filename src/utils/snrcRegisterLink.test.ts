@@ -1,3 +1,4 @@
+import { makeSimplexLink } from '@root/test/mock/makeSimplexLink'
 import { describe, expect, it } from 'vitest'
 
 import { SIMPLEX_LINK_SEPARATOR, SIMPLEX_MAX_LINKS } from '@app/constants/simplex'
@@ -52,6 +53,18 @@ describe('parseRegisterLink', () => {
     ).toEqual({
       name: 'alice.simplex',
       records: [{ key: 'simplex.contact', group: 'simplex', type: 'text', value: simplexLink }],
+    })
+  })
+
+  it('keeps a link of another type in its field, where the profile step checks it', () => {
+    const group = makeSimplexLink('g')
+    expect(
+      parseRegisterLink(
+        `/register#name=alice.simplex&simplex.channel=${encodeURIComponent(group)}`,
+      ),
+    ).toEqual({
+      name: 'alice.simplex',
+      records: [{ key: 'simplex.channel', group: 'simplex', type: 'text', value: group }],
     })
   })
 

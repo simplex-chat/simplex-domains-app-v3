@@ -23,7 +23,7 @@ import { ProfileEditorForm, useProfileEditorForm } from '@app/hooks/useProfileEd
 import { BackObj, RegistrationReducerDataItem, RegistrationStepData } from '../../types'
 import { AddProfileRecordView } from './AddProfileRecordView'
 import { MultiUrlField } from '@app/components/@molecules/MultiUrlField/MultiUrlField'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 import { CustomProfileRecordInput } from './CustomProfileRecordInput'
 import { ProfileRecordInput } from './ProfileRecordInput'
@@ -381,6 +381,7 @@ const Profile = ({ name, callback, registrationData, resolverExists }: Props) =>
                     setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                       shouldDirty: true,
                       shouldTouch: true,
+                      shouldValidate: true,
                     })
                   }}
                 />

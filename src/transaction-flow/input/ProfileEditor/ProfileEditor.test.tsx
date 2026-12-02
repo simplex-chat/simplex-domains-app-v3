@@ -1,11 +1,22 @@
 /* eslint-disable no-await-in-loop */
-import { cleanup, mockFunction, render, screen, userEvent, waitFor, within } from '@app/test-utils'
+import {
+  cleanup,
+  fireEvent,
+  mockFunction,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from '@app/test-utils'
 
+import { makeSimplexLink, simplexLinkError } from '@root/test/mock/makeSimplexLink'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEnsAvatar } from 'wagmi'
 
 import ensjsPackage from '@app/../node_modules/@ensdomains/ensjs/package.json'
 import appPackage from '@app/../package.json'
+import { getProfileRecordsDiff } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import { useContractAddress } from '@app/hooks/chain/useContractAddress'
 import { useResolverStatus } from '@app/hooks/resolver/useResolverStatus'
 import { useIsWrapped } from '@app/hooks/useIsWrapped'
@@ -227,5 +238,67 @@ describe('ProfileEditor', () => {
     // App may use a newer version for additional coin support (e.g., SUI)
     // as long as it's backward compatible with ensjs's version
     expect(appVersion >= ensjsVersion).toBe(true)
+  })
+})
+
+describe('ProfileEditor SimpleX links', () => {
+  const contact = makeSimplexLink('a')
+  const group = makeSimplexLink('g')
+  const channelError = simplexLinkError('simplex.channel')
+
+  beforeEach(() => {
+    mockUseProfile.mockReturnValue({
+      ...mockProfileData,
+      data: {
+        ...mockProfileData.data,
+        texts: [{ key: 'simplex.channel', value: group }],
+        coins: [],
+      },
+    })
+    mockUseIsWrapped.mockReturnValue({ data: false, isLoading: false })
+    mockUseBreakpoint.mockReturnValue({ xs: true, sm: false, md: false, lg: false, xl: false })
+    mockUseContractAddress.mockReturnValue('0x0' as any)
+    mockUseResolverStatus.mockReturnValue(
+      makeResolverStatus(['hasResolver', 'hasLatestResolver', 'hasValidResolver', 'isAuthorized']),
+    )
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.resetAllMocks()
+  })
+
+  const renderEditor = () =>
+    render(
+      <ProfileEditor
+        data={{ name: 'test.simplex' }}
+        dispatch={mockDispatch}
+        onDismiss={() => {}}
+      />,
+    )
+
+  it('should accept the link of another type the name holds while it is unchanged, and leave it unwritten', async () => {
+    renderEditor()
+    fireEvent.change(await screen.findByTestId('multi-url-field-simplex.contact-input-0'), {
+      target: { value: contact },
+    })
+    await waitFor(() => expect(screen.getByTestId('profile-submit-button')).toBeEnabled())
+    expect(screen.getByTestId('multi-url-field-simplex.channel-input-0')).toHaveValue(group)
+    expect(screen.queryByText(channelError)).toBeNull()
+    await userEvent.click(screen.getByTestId('profile-submit-button'))
+    await waitFor(() => expect(mockDispatch).toHaveBeenCalled())
+    const { records, previousRecords } = mockDispatch.mock.calls[0][0].payload[0].data
+    expect(getProfileRecordsDiff(records, previousRecords)).toEqual([
+      { key: 'simplex.contact', group: 'simplex', type: 'text', value: contact },
+    ])
+  })
+
+  it('should refuse the link once it is changed to another link of another type', async () => {
+    renderEditor()
+    fireEvent.change(await screen.findByTestId('multi-url-field-simplex.channel-input-0'), {
+      target: { value: contact },
+    })
+    expect(await screen.findByText(channelError)).toBeVisible()
+    expect(screen.getByTestId('profile-submit-button')).toBeDisabled()
   })
 })

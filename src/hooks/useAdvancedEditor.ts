@@ -9,6 +9,7 @@ import { encodeAbi, EncodedAbi, RecordOptions } from '@ensdomains/ensjs/utils'
 
 import { textOptions } from '@app/components/@molecules/AdvancedEditor/textOptions'
 import addressOptions from '@app/components/@molecules/ProfileEditor/options/addressOptions'
+import { supportedSimplexRecordKeys } from '@app/constants/supportedSimplexRecordKeys'
 import useExpandableRecordsGroup from '@app/hooks/useExpandableRecordsGroup'
 import { useResolverHasInterfaces } from '@app/hooks/useResolverHasInterfaces'
 import { Profile } from '@app/types'
@@ -20,6 +21,7 @@ import {
   formSafeKey,
   getDirtyFields,
 } from '@app/utils/editor'
+import { acceptsSimplexValue } from '@app/utils/simplexLinks'
 
 const getFieldsByType = (type: 'text' | 'addr' | 'contentHash', data: AdvancedEditorType) => {
   const entries = []
@@ -106,6 +108,17 @@ const useAdvancedEditor = ({ name, profile, isLoading, overwrites, callback }: P
   const [tab, setTab] = useState<TabType>('text')
   const handleTabClick = (_tab: TabType) => () => setTab(_tab)
   const hasErrors = Object.keys(formState.errors || {}).length > 0
+
+  const validatorForTextKey = (key: string) => {
+    const simplexKey = supportedSimplexRecordKeys.find(
+      (recordKey) => formSafeKey(recordKey) === key,
+    )
+    if (!simplexKey) return undefined
+    const heldValue = profile?.texts?.find((text) => text.key === simplexKey)?.value
+    return (value: string) =>
+      acceptsSimplexValue(simplexKey, value, heldValue) ||
+      t(`steps.profile.options.groups.simplex.errors.${simplexKey}`, { ns: 'register' })
+  }
 
   const [existingRecords, setExistingRecords] = useState<ExpandableRecordsState>({
     address: [],
@@ -336,6 +349,7 @@ const useAdvancedEditor = ({ name, profile, isLoading, overwrites, callback }: P
     setTab,
     handleTabClick,
     hasErrors,
+    validatorForTextKey,
     existingRecords,
     existingTextKeys,
     newTextKeys,

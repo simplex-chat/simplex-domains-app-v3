@@ -37,8 +37,8 @@ export const DISPUTE_DAYS = BigInt(MIN_DISPUTE_DAYS)
 export const GRACE_PERIOD_DAYS = 90n
 export const ONE_DAY = 86400n
 export const CONTACT_LINKS = [
-  'https://smp4.simplex.im/a#visualtestcontactlinkaaaaaaaaaaaaaaaaaaaaaaaa',
-  'https://smp5.simplex.im/a#visualtestcontactlinkbbbbbbbbbbbbbbbbbbbbbbbb',
+  'https://smp4.simplex.im/a#visualtestcontactlinkaaaaaaaaaaaaaaaaaaaaaaa',
+  'https://smp5.simplex.im/a#visualtestcontactlinkbbbbbbbbbbbbbbbbbbbbbbb',
 ] as const
 
 const START = Date.UTC(2026, 2, 2, 12) / 1000

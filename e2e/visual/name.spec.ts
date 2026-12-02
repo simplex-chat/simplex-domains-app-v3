@@ -30,8 +30,9 @@ import {
 const HOLDER: User = 'user2'
 const LABEL = 'holdername'
 const NAME = `${LABEL}.${TLD}`
-const CHANNEL = 'https://smp6.simplex.im/c#visualtestchannellinkcccccccccccccccccccccccc'
-const SECOND_CHANNEL = 'https://smp7.simplex.im/c#visualtestchannellinkdddddddddddddddddddddddd'
+const CHANNEL = 'https://smp6.simplex.im/c#visualtestchannellinkccccccccccccccccccccccc'
+const SECOND_CHANNEL = 'https://smp7.simplex.im/c#visualtestchannellinkddddddddddddddddddddddd'
+const GROUP = 'https://smp6.simplex.im/g#visualtestgrouplinkeeeeeeeeeeeeeeeeeeeeeeeee'
 const CONTACTS_RECORD = CONTACT_LINKS.join(';')
 
 const seedName = async () => {
@@ -110,7 +111,11 @@ test('editing the SimpleX links', async ({ page, app }) => {
     CONTACT_LINKS[1],
   )
   await expect(editor.getByTestId('multi-url-field-simplex.channel-add')).toHaveCount(0)
+  await editor.getByTestId('multi-url-field-simplex.channel-input-0').fill(GROUP)
+  await expect(page.getByTestId('profile-submit-button')).toBeDisabled()
+  await matchDialog(page, 'editor-group-link')
   await editor.getByTestId('multi-url-field-simplex.channel-input-0').fill(SECOND_CHANNEL)
+  await expect(page.getByTestId('profile-submit-button')).toBeEnabled()
   await matchDialog(page, 'editor')
   await page.getByTestId('profile-submit-button').click()
   await matchTransactionDialog(page, 'editor-confirm')

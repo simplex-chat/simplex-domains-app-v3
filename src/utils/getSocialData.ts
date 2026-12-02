@@ -1,4 +1,4 @@
-import { parseSimplexUrls } from './parseSimplexUrls'
+import { parseSimplexUrls } from './simplexLinks'
 import { normaliseTwitterRecordValue } from './records/normaliseTwitterRecordValue'
 
 export const getSocialData = (iconKey: string, value: string) => {

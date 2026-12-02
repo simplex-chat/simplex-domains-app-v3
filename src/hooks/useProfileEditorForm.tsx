@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -8,8 +9,10 @@ import {
 } from '@app/components/pages/profile/[name]/registration/steps/Profile/profileRecordUtils'
 import { ProfileRecord, ProfileRecordGroup } from '@app/constants/profileRecordOptions'
 import { supportedAddresses } from '@app/constants/supportedAddresses'
+import { supportedSimplexRecordKeys } from '@app/constants/supportedSimplexRecordKeys'
 import { AvatarEditorType } from '@app/types'
 import { normalizeCoinAddress } from '@app/utils/coin'
+import { acceptsSimplexValue } from '@app/utils/simplexLinks'
 import { validateAccount } from '@app/validators/validateAccount'
 import { validateCryptoAddress } from '@app/validators/validateAddress'
 import { validateContentHash } from '@app/validators/validateContentHash'
@@ -31,6 +34,11 @@ export type ProfileEditorForm = {
   records: ProfileRecord[]
 } & AvatarEditorType
 
+const simplexKeyOf = (record: ProfileRecord) =>
+  record.group === 'simplex'
+    ? supportedSimplexRecordKeys.find((key) => key === record.key)
+    : undefined
+
 export const isDirtyForRecordAtIndexCalc = (
   index: number,
   defaultRecords: ProfileRecord[],
@@ -42,7 +50,10 @@ export const isDirtyForRecordAtIndexCalc = (
   return currentRecord?.value !== defaultRecord.value
 }
 
-export const useProfileEditorForm = (existingRecords: ProfileRecord[]) => {
+export const useProfileEditorForm = (
+  existingRecords: ProfileRecord[],
+  previousRecords: ProfileRecord[] = [],
+) => {
   const { t } = useTranslation('register')
 
   const defaultValues = profileRecordsToProfileEditorForm(existingRecords)
@@ -145,6 +156,13 @@ export const useProfileEditorForm = (existingRecords: ProfileRecord[]) => {
         if (!isValid) return t('steps.profile.errors.invalidValue') as string
         return true
       }
+    const simplexKey = simplexKeyOf(record)
+    if (simplexKey) {
+      const heldValue = previousRecords.find(({ key }) => key === simplexKey)?.value
+      return (value?: string) =>
+        acceptsSimplexValue(simplexKey, value, heldValue) ||
+        t(`steps.profile.options.groups.simplex.errors.${simplexKey}`)
+    }
     return () => true
   }
 
@@ -164,6 +182,19 @@ export const useProfileEditorForm = (existingRecords: ProfileRecord[]) => {
     control,
     name: 'records',
   })
+
+  records.forEach((record, index) => {
+    if (simplexKeyOf(record))
+      register(`records.${index}.value`, { validate: validatorForRecord(record) })
+  })
+
+  useEffect(() => {
+    trigger(
+      getValues('records').flatMap((record, index) =>
+        simplexKeyOf(record) ? [`records.${index}.value` as const] : [],
+      ),
+    )
+  }, [getValues, trigger])
 
   const isDirtyForRecordAtIndex = (index: number) => {
     return isDirtyForRecordAtIndexCalc(index, defaultValues.records, getValues('records'))

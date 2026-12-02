@@ -24,6 +24,8 @@ import {
  */
 
 const CONTACT_KEY = 'simplex.contact'
+const NAME_CONTACT = 'https://smp1.example.im/a#e2etest2ldcontactkeyaaaaaaaaaaaaaaaaaaaaaaaa'
+const SUBNAME_CONTACT = 'https://smp1.example.im/a#e2etestsubcontactkeyaaaaaaaaaaaaaaaaaaaaaaaa'
 const contactInput = (page: any, i = 0) =>
   page.getByTestId(`multi-url-field-${CONTACT_KEY}-input-${i}`)
 
@@ -97,13 +99,11 @@ test('SNRC: register 2LD + subname (both with simplex.contact), then transfer th
     await page.getByTestId('view-name').click()
     await profilePage.editProfileButton.click()
     await expect(contactInput(page)).toBeVisible()
-    await contactInput(page).fill('https://smp1.example.im/2ld#H1')
+    await contactInput(page).fill(NAME_CONTACT)
     await profilePage.profileEditor.getByTestId('profile-submit-button').click()
     await transactionModal.autoComplete()
     await recordsPage.goto(name)
-    await expect(recordsPage.getRecordValue('text', CONTACT_KEY)).toHaveText(
-      'https://smp1.example.im/2ld#H1',
-    )
+    await expect(recordsPage.getRecordValue('text', CONTACT_KEY)).toHaveText(NAME_CONTACT)
   })
 
   await test.step('create the subname and add simplex.contact to it', async () => {
@@ -118,13 +118,11 @@ test('SNRC: register 2LD + subname (both with simplex.contact), then transfer th
     await profilePage.goto(subname)
     await profilePage.editProfileButton.click()
     await expect(contactInput(page)).toBeVisible()
-    await contactInput(page).fill('https://smp1.example.im/sub#H1')
+    await contactInput(page).fill(SUBNAME_CONTACT)
     await profilePage.profileEditor.getByTestId('profile-submit-button').click()
     await transactionModal.autoComplete()
     await recordsPage.goto(subname)
-    await expect(recordsPage.getRecordValue('text', CONTACT_KEY)).toHaveText(
-      'https://smp1.example.im/sub#H1',
-    )
+    await expect(recordsPage.getRecordValue('text', CONTACT_KEY)).toHaveText(SUBNAME_CONTACT)
   })
 
   await test.step('Ownership tab: present + usable on the 2LD, hidden on the subname', async () => {

@@ -85,6 +85,10 @@
             "placeholder": {
               "simplex.contact": "https://smp00.simplex.im/a#Q_...",
               "simplex.channel": "https://smp00.simplex.im/c#Q_..."
+            },
+            "errors": {
+              "simplex.contact": "This is not a SimpleX contact address. Copy your address from the SimpleX app.",
+              "simplex.channel": "This is not a SimpleX channel link. Copy the channel link from the SimpleX app."
             }
           },
           "social": {

@@ -7,8 +7,9 @@ import { test } from '../../../playwright'
  * fragment. Requires the .simplex stack: `SIMPLEX_TLD=simplex bash scripts/run-local.sh`,
  * which also serves the terms the pricing step shows.
  */
-const contact = 'https://smp16.simplex.im/a#Q_contact-key?h=smp.example.com'
-const channel = 'https://smp16.simplex.im/c#Q_channel-key'
+const contact =
+  'https://smp16.simplex.im/a#Q_contact-key-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA?h=smp.example.com'
+const channel = 'https://smp16.simplex.im/c#Q_channel-key-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 
 const linkTo = (name: string) =>
   `/register#name=${name}&simplex.contact=${encodeURIComponent(

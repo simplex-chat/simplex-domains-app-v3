@@ -31,7 +31,7 @@ import { useContractAddress } from '@app/hooks/chain/useContractAddress'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
 import { useSubnameRegistrarApproval } from '@app/hooks/useSubnameRegistrarApproval'
-import { parseSimplexUrls } from '@app/utils/parseSimplexUrls'
+import { parseSimplexUrls } from '@app/utils/simplexLinks'
 
 import { useValidateSubnameLabel } from '../../hooks/useValidateSubnameLabel'
 import { createTransactionItem } from '../transaction'
@@ -162,6 +162,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     validatorForRecord,
     errorForRecordAtIndex,
     isDirtyForRecordAtIndex,
+    hasErrors,
   } = useProfileEditorForm(withDefaultSimplexRecords([]))
 
   const handleSubmit = () => {
@@ -310,6 +311,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                         setValue(`records.${index}.value`, urls.join(SIMPLEX_LINK_SEPARATOR), {
                           shouldDirty: true,
                           shouldTouch: true,
+                          shouldValidate: true,
                         })
                       }}
                     />
@@ -354,7 +356,7 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isLoading}
+                  disabled={!valid || isLoading || hasErrors}
                   loading={isLoading}
                 >
                   {isDirty
