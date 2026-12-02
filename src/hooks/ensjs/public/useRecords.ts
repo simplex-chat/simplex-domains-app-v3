@@ -17,6 +17,7 @@ import {
 import { usePrefetchQuery } from '@app/hooks/usePrefetchQuery'
 import { useQueryOptions } from '@app/hooks/useQueryOptions'
 import { ConfigWithEns, CreateQueryKey, PartialBy, QueryConfig } from '@app/types'
+import { emptyAddress } from '@app/utils/constants'
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { matchExactOrNullParamItem } from '@app/utils/query/match/matchExactOrNullParamItem'
@@ -27,6 +28,9 @@ import {
 } from '@app/utils/query/match/queryKeyToInternalParams'
 import { useQuery } from '@app/utils/query/useQuery'
 import { addTestnetRecords } from '@app/utils/records'
+import { isEthLikeSubname } from '@app/utils/utils'
+
+import { hasNoOwner } from './useOwner'
 
 type UseRecordsParameters<
   TTexts extends readonly string[] | undefined = undefined,
@@ -86,6 +90,15 @@ export const getRecordsQueryFn =
     UseRecordsReturnType<TTexts, TCoins, TContentHash, TAbi>
   > => {
     if (!name) throw new Error('name is required')
+
+    if (isEthLikeSubname(name) && (await hasNoOwner(config, name, chainId)))
+      return {
+        texts: [],
+        coins: [],
+        contentHash: null,
+        abi: null,
+        resolverAddress: emptyAddress,
+      } as unknown as GetRecordsReturnType<TTexts, TCoins, TContentHash, TAbi>
 
     const client = config.getClient({ chainId })
     const res = await getRecords(client, {

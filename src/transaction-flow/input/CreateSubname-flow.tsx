@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled, { css } from 'styled-components'
@@ -28,6 +29,7 @@ import { WrappedHeaderButton } from '@app/components/pages/profile/[name]/regist
 import { ProfileRecord } from '@app/constants/profileRecordOptions'
 import { SIMPLEX_LINK_SEPARATOR } from '@app/constants/simplex'
 import { useContractAddress } from '@app/hooks/chain/useContractAddress'
+import { useOwner } from '@app/hooks/ensjs/public/useOwner'
 import useDebouncedCallback from '@app/hooks/useDebouncedCallback'
 import { useProfileEditorForm } from '@app/hooks/useProfileEditorForm'
 import { useSubnameRegistrarApproval } from '@app/hooks/useSubnameRegistrarApproval'
@@ -140,7 +142,25 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
   const { address } = useAccount()
   // SNRC: subnames are created via the SubnameRegistrar, which needs a one-time
   // registry-wide operator approval from the parent owner.
-  const { approved: subnameRegistrarApproved } = useSubnameRegistrarApproval({ address })
+  const {
+    approved: subnameRegistrarApproved,
+    subnameRegistrar,
+    ready,
+  } = useSubnameRegistrarApproval({ address })
+
+  const {
+    data: registryOwner,
+    isLoading: isRegistryOwnerLoading,
+    isError: isRegistryOwnerError,
+    isCachedData: isRegistryOwnerCached,
+  } = useOwner<'registry'>({
+    name,
+    contract: 'registry',
+    enabled: valid,
+  })
+  const isOwnerLoading = isLoading || isRegistryOwnerLoading || isRegistryOwnerCached
+  const isStale =
+    ready && registryOwner?.owner?.toLowerCase() === subnameRegistrar?.toLowerCase()
 
   const defaultResolverAddress = useContractAddress({ contract: 'ensPublicResolver' })
 
@@ -164,11 +184,21 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
     isDirtyForRecordAtIndex,
   } = useProfileEditorForm(withDefaultSimplexRecords([]))
 
+  const queryClient = useQueryClient()
+
   const handleSubmit = () => {
+    queryClient.removeQueries({
+      type: 'inactive',
+      predicate: ({ queryKey: [params] }) =>
+        typeof params === 'object' && params !== null && 'name' in params && params.name === name,
+    })
     const profileRecords = stripEmptySimplexRecords(profileEditorFormToProfileRecords(getValues()))
     const payload = [
       ...(!subnameRegistrarApproved
         ? [createTransactionItem('approveSubnameRegistrar', { parent })]
+        : []),
+      ...(isStale
+        ? [createTransactionItem('purgeSubname', { label: debouncedLabel, parent })]
         : []),
       createTransactionItem('createSubname', {
         label: debouncedLabel,
@@ -354,8 +384,8 @@ const CreateSubname = ({ data: { parent, isWrapped }, dispatch, onDismiss }: Pro
                 <Button
                   data-testid="create-subname-profile-next"
                   onClick={handleSubmit}
-                  disabled={!valid || isLoading}
-                  loading={isLoading}
+                  disabled={!valid || isOwnerLoading || isRegistryOwnerError}
+                  loading={isOwnerLoading}
                 >
                   {isDirty
                     ? t('action.next', { ns: 'common' })

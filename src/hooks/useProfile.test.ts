@@ -140,6 +140,7 @@ it('should return the correct data', () => {
         ],
       },
       "isCachedData": false,
+      "isError": undefined,
       "isFetching": false,
       "isLoading": false,
       "refetchIfEnabled": [Function],

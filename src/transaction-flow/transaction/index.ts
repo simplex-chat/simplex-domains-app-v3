@@ -16,6 +16,7 @@ import importDnsName from './importDnsName'
 import migrateProfile from './migrateProfile'
 import migrateProfileWithReset from './migrateProfileWithReset'
 import offerName from './offerName'
+import purgeSubname from './purgeSubname'
 import registerName from './registerName'
 import removeVerificationRecord from './removeVerificationRecord'
 import repairDesyncedName from './repairDesyncedName'
@@ -56,6 +57,7 @@ export const transactions = {
   migrateProfile,
   migrateProfileWithReset,
   offerName,
+  purgeSubname,
   registerName,
   repairDesyncedName,
   resetPrimaryName,

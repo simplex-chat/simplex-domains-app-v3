@@ -6,6 +6,7 @@ import styled, { css } from 'styled-components'
 import { isAddress } from 'viem'
 import { useAccount, useChainId } from 'wagmi'
 
+import { normalise } from '@ensdomains/ensjs/utils'
 import { Input } from '@ensdomains/thorin'
 
 import { Spacer } from '@app/components/@atoms/Spacer'
@@ -20,6 +21,14 @@ const InnerContainer = styled.div(() => [
     width: 100%;
   `,
 ])
+
+const normalisedOrEmpty = (name = '') => {
+  try {
+    return normalise(name)
+  } catch {
+    return ''
+  }
+}
 
 type DogFoodProps = Pick<
   ReturnType<typeof useForm<any>>,
@@ -46,20 +55,25 @@ export const DogFood = ({
   const [ethNameInput, setEthNameInput] = useState('')
   const throttledSetEthNameInput = useDebouncedCallback(setEthNameInput, 500)
   useEffect(() => {
-    throttledSetEthNameInput((inputWatch || '').toLocaleLowerCase())
+    throttledSetEthNameInput(normalisedOrEmpty(inputWatch))
   }, [inputWatch, throttledSetEthNameInput])
 
   const chainId = useChainId()
   const { address } = useAccount()
 
-  const { data: addressRecordData } = useAddressRecord({
+  const {
+    data: addressRecordData,
+    isCachedData,
+    isError,
+  } = useAddressRecord({
     enabled: !!ethNameInput?.includes('.'),
     name: ethNameInput,
   })
 
   const ethNameAddress = useMemo(() => {
+    if (isCachedData || isError) return ''
     return addressRecordData?.value || ''
-  }, [addressRecordData?.value])
+  }, [addressRecordData?.value, isCachedData, isError])
 
   // Update react value of address
   const finalValue = inputWatch?.includes('.') ? ethNameAddress : inputWatch
@@ -97,7 +111,7 @@ export const DogFood = ({
                       address,
                       queryDependencyType: 'standard',
                       functionName: 'getAddressRecord',
-                      params: { name: value.toLowerCase() },
+                      params: { name: normalisedOrEmpty(value) },
                     }),
                   )
                   if (result) {

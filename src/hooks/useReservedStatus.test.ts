@@ -2,9 +2,9 @@ import { mockFunction, renderHook } from '@app/test-utils'
 
 import { keccak256, toBytes } from 'viem'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useChainId, useReadContracts } from 'wagmi'
+import { useChainId, useReadContract, useReadContracts } from 'wagmi'
 
-import { useReservedNames } from './useReservedStatus'
+import { useReservedNames, useReservedStatus } from './useReservedStatus'
 
 vi.mock('wagmi')
 vi.mock('@app/constants/chains', async (importOriginal) => ({
@@ -15,7 +15,26 @@ vi.mock('@app/constants/chains', async (importOriginal) => ({
 const NAME_POLICY = '0x4444444444444444444444444444444444444444'
 
 const mockUseChainId = mockFunction(useChainId)
+const mockUseReadContract = mockFunction(useReadContract)
 const mockUseReadContracts = mockFunction(useReadContracts)
+
+describe('useReservedStatus', () => {
+  beforeEach(() => {
+    mockUseChainId.mockReturnValue(1337)
+    mockUseReadContract.mockReturnValue({ data: undefined, isLoading: false } as never)
+  })
+
+  it.each([
+    { name: 'brand.simplex', enabled: true },
+    { name: 'brand.alice.simplex', enabled: false },
+    { name: undefined, enabled: false },
+  ])('asks the name policy for $name: $enabled', ({ name, enabled }) => {
+    renderHook(() => useReservedStatus({ name }))
+    expect(mockUseReadContract).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: expect.objectContaining({ enabled }) }),
+    )
+  })
+})
 
 describe('useReservedNames', () => {
   beforeEach(() => {

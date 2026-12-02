@@ -26,6 +26,31 @@ describe('getEditAbilities', () => {
     })
   })
 
+  it.each(['gracePeriod', 'premium', 'available'])(
+    'should not allow the owner of an unwrapped name with the status %s to create subnames',
+    (registrationStatus) => {
+      const basicNameData: any = {
+        ownerData: {
+          ownershipLevel: 'registrar',
+          owner: '0x123',
+        },
+        registrationStatus,
+      }
+      const result = getEditAbilities({
+        address: '0x123',
+        basicNameData,
+        hasAuthorisedResolver: true,
+        nameWrapperAddress: '0x456',
+      })
+
+      expect(result).toMatchObject({
+        canEdit: true,
+        canCreateSubdomains: false,
+        canCreateSubdomainsError: 'gracePeriod',
+      })
+    },
+  )
+
   it('should return all true if user is owner of wrapped name', () => {
     const basicNameData: any = {
       ownerData: {

@@ -70,14 +70,19 @@ export const getEditAbilities = ({
         canEditResolverError: fuses.CANNOT_SET_RESOLVER ? 'permissionRevoked' : undefined,
       }
     })
-    .with(PATTERNS.unwrappedNameOwner(address), () => ({
-      canEdit: true,
-      canEditRecords: !!hasAuthorisedResolver,
-      canEditResolver: true,
-      canEditPermissions: false,
-      canCreateSubdomains: true,
-      canEditTTL: true,
-    }))
+    .with(PATTERNS.unwrappedNameOwner(address), ({ registrationStatus }) => {
+      const isExpired =
+        !!registrationStatus && ['gracePeriod', 'premium', 'available'].includes(registrationStatus)
+      return {
+        canEdit: true,
+        canEditRecords: !!hasAuthorisedResolver,
+        canEditResolver: true,
+        canEditPermissions: false,
+        canCreateSubdomains: !isExpired,
+        canEditTTL: true,
+        canCreateSubdomainsError: isExpired ? 'gracePeriod' : undefined,
+      }
+    })
     .with(PATTERNS.gracePeriodWrappedNameOwner({ address, nameWrapperAddress }), () => ({
       canEdit: true,
       canEditRecords: true,

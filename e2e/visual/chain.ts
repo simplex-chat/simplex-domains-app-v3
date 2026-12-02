@@ -105,7 +105,10 @@ const registrarAbi = parseAbi([
   'function disputeUntil(uint256 tokenId) view returns (uint256)',
   'function nameExpires(uint256 tokenId) view returns (uint256)',
 ])
-const registryAbi = parseAbi(['function setApprovalForAll(address operator, bool approved)'])
+const registryAbi = parseAbi([
+  'function setApprovalForAll(address operator, bool approved)',
+  'function setSubnodeOwner(bytes32 node, bytes32 label, address owner) returns (bytes32)',
+])
 const resolverAbi = parseAbi([
   'function setText(bytes32 node, string key, string value)',
   'function text(bytes32 node, string key) view returns (string)',
@@ -363,6 +366,16 @@ export const createSubname = async (parent: string, label: string, holder: User)
     }),
   )
 }
+
+export const setRegistrySubname = async (parent: string, label: string, holder: User) =>
+  confirm(
+    await walletOf(holder).writeContract({
+      address: CONTRACTS.ENSRegistry,
+      abi: registryAbi,
+      functionName: 'setSubnodeOwner',
+      args: [namehash(parent), labelhash(label), accountOf(holder).address],
+    }),
+  )
 
 export const subnameHolderOf = (name: string) =>
   client.readContract({

@@ -186,6 +186,7 @@ export const useAbilities = ({ name, enabled = true }: UseAbilitiesParameters) =
       basicNameData.ownerData,
       basicNameData.wrapperData,
       basicNameData.pccExpired,
+      basicNameData.registrationStatus,
       parentBasicNameData.ownerData,
       parentBasicNameData.wrapperData,
       isLoading,

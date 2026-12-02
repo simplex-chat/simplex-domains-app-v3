@@ -7,6 +7,9 @@ import { ConfigWithEns, CreateQueryKey, PartialBy, QueryConfig } from '@app/type
 import { getIsCachedData } from '@app/utils/getIsCachedData'
 import { prepareQueryOptions } from '@app/utils/prepareQueryOptions'
 import { useQuery } from '@app/utils/query/useQuery'
+import { isEthLikeSubname } from '@app/utils/utils'
+
+import { hasNoOwner } from './useOwner'
 
 type UseResolverParameters = PartialBy<GetResolverParameters, 'name'>
 
@@ -26,6 +29,8 @@ export const getResolverQueryFn =
     queryKey: [{ name }, chainId],
   }: QueryFunctionContext<QueryKey<TParams>>) => {
     if (!name) throw new Error('name is required')
+
+    if (isEthLikeSubname(name) && (await hasNoOwner(config, name, chainId))) return null
 
     const client = config.getClient({ chainId })
 

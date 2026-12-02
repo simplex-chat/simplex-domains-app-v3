@@ -206,6 +206,8 @@ export function isEthLikeTld(name: string): boolean {
   return tld === (process.env.NEXT_PUBLIC_SIMPLEX_TLD || 'testing')
 }
 
+export const isEthLikeSubname = (name: string) => checkSubname(name) && isEthLikeTld(name)
+
 /*
   Following types are based on this solution: https://stackoverflow.com/questions/53173203/typescript-recursive-function-composition/53175538#53175538
   Best to just move on and not try to understand it. (This is copilot's opintion!)

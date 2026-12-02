@@ -45,4 +45,17 @@ describe('useNameDetails', () => {
     renderHook(() => useNameDetails({ name: '[root]' }))
     expect(mockUseProfile).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }))
   })
+
+  it.each([
+    { name: 'shop.alice.testing', isError: true, shown: false },
+    { name: 'shop.alice.testing', isError: false, shown: true },
+    { name: 'alice.testing', isError: true, shown: true },
+  ])('should show records of $name ($shown) after a failed read ($isError)', (test) => {
+    const records = { texts: [{ key: 'simplex.contact', value: 'link' }] }
+    mockUseBasicName.mockReturnValue({ isValid: true, normalisedName: test.name })
+    mockUseProfile.mockReturnValue({ data: records, isLoading: false, isError: test.isError })
+    const { result } = renderHook(() => useNameDetails({ name: test.name }))
+    expect(result.current.profile).toBe(test.shown ? records : undefined)
+    expect(result.current.error?.title).toBe(test.shown ? undefined : 'errors.networkError.title')
+  })
 })

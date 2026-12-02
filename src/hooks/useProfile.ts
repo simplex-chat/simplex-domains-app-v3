@@ -88,6 +88,7 @@ export const useProfile = ({
     isLoading: isProfileLoading,
     isCachedData: isProfileCachedData,
     isPlaceholderData: isPlaceholderProfile,
+    isError: isProfileError,
     isFetching: isProfileFetching,
     refetchIfEnabled: refetchProfile,
   } = useRecords({
@@ -121,6 +122,7 @@ export const useProfile = ({
     data: returnProfile,
     // we only need to depend on profile for loading/cached state because subgraph records are not required to load the profile
     isLoading: isProfileLoading,
+    isError: isProfileError,
     isCachedData: isProfileCachedData || isPlaceholderProfile,
     isFetching: isSubgraphRecordsFetching || isProfileFetching,
     refetchIfEnabled: () => {

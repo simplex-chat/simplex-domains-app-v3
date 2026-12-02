@@ -1,14 +1,19 @@
 import { renderHook, waitFor } from '@app/test-utils'
 
 import { Query, useQueryClient } from '@tanstack/react-query'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { getRecords } from '@ensdomains/ensjs/public'
 
 import { createQueryKey, QueryKeyConfig, useQueryOptions } from '@app/hooks/useQueryOptions'
 import { ConfigWithEns } from '@app/types'
 
-import { matchGetRecordsQueryKeyWithInternalParams, useRecords } from './useRecords'
+import { hasNoOwner } from './useOwner'
+import {
+  getRecordsQueryFn,
+  matchGetRecordsQueryKeyWithInternalParams,
+  useRecords,
+} from './useRecords'
 
 describe('matchGetRecordsQueryKeyWithInternalParams', () => {
   it('matches for basic params', () => {
@@ -179,8 +184,64 @@ vi.mock('@app/hooks/useQueryOptions', async (importOriginal) => {
   }
 })
 vi.mock('@ensdomains/ensjs/public')
+vi.mock('./useOwner')
 
 const mockGetRecords = vi.mocked(getRecords)
+const mockHasNoOwner = vi.mocked(hasNoOwner)
+
+describe('getRecordsQueryFn', () => {
+  const records = {
+    texts: [{ key: 'simplex.contact', value: 'https://smp4.simplex.im/a#link' }],
+    coins: [{ id: 60, name: 'eth', value: '0x1' }],
+    contentHash: { protocolType: 'ipfs', decoded: 'hash' },
+    abi: { contentType: 1, decoded: true, abi: {} },
+    resolverAddress: '0x2',
+  }
+  const config = { getClient: vi.fn() } as unknown as ConfigWithEns
+  const recordsOf = (name: string) => {
+    mockGetRecords.mockResolvedValueOnce(records as never)
+    return getRecordsQueryFn(config)({
+      queryKey: [{ name }, 1337, undefined, undefined, 'getRecords'],
+    } as never)
+  }
+
+  afterEach(() => {
+    mockGetRecords.mockReset()
+    mockHasNoOwner.mockReset()
+  })
+
+  it('returns the records of a subname that is held', async () => {
+    mockHasNoOwner.mockResolvedValue(false)
+    expect(await recordsOf('shop.alice.testing')).toEqual(records)
+    expect(mockHasNoOwner).toHaveBeenCalledWith(config, 'shop.alice.testing', 1337)
+  })
+
+  it('returns no records and no resolver of a subname that is not held, without a read', async () => {
+    mockHasNoOwner.mockResolvedValue(true)
+    expect(await recordsOf('shop.alice.testing')).toEqual({
+      texts: [],
+      coins: [],
+      contentHash: null,
+      abi: null,
+      resolverAddress: '0x0000000000000000000000000000000000000000',
+    })
+    expect(mockGetRecords).not.toHaveBeenCalled()
+  })
+
+  it('reads the owner before the records, and rethrows its failed read', async () => {
+    mockHasNoOwner.mockRejectedValue(new Error('rpc'))
+    await expect(recordsOf('shop.alice.testing')).rejects.toThrow('rpc')
+    expect(mockGetRecords).not.toHaveBeenCalled()
+  })
+
+  it.each(['alice.testing', 'shop.alice.eth'])(
+    'returns the records of %s without reading its owner',
+    async (name) => {
+      expect(await recordsOf(name)).toEqual(records)
+      expect(mockHasNoOwner).not.toHaveBeenCalled()
+    },
+  )
+})
 
 const mockUseQueryOptions = vi.mocked(useQueryOptions).mockImplementation(
   ({

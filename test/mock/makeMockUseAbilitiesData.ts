@@ -395,8 +395,9 @@ export const makeMockUseAbilitiesData = (type: MockUseAbilitiesType) => {
       canEditRecords: true,
       canEditResolver: true,
       canEditPermissions: false,
-      canCreateSubdomains: true,
+      canCreateSubdomains: false,
       canEditTTL: true,
+      canCreateSubdomainsError: 'gracePeriod',
       canDelete: false,
       canReclaim: false,
     }))
