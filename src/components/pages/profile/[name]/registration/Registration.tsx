@@ -348,7 +348,6 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
                 name={normalisedName}
                 beautifiedName={beautifiedName}
                 gracePeriodEndDate={nameDetails.gracePeriodEndDate}
-                resolverExists={resolverExists}
                 callback={pricingCallback}
                 isPrimaryLoading={primary.isLoading}
                 hasPrimaryName={hasValidPrimaryName(primary.data)}

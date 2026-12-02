@@ -597,7 +597,6 @@ export type PricingProps = {
   gracePeriodEndDate: Date | undefined
   beautifiedName: string
 
-  resolverExists: boolean | undefined
   callback: (props: RegistrationStepData['pricing']) => void
   isPrimaryLoading: boolean
   hasPrimaryName: boolean
@@ -620,7 +619,6 @@ const Pricing = ({
   isPrimaryLoading,
   hasPrimaryName,
   registrationData,
-  resolverExists,
   moonpayTransactionStatus,
   initiateMoonpayRegistrationMutation,
   linkRecords,
@@ -711,7 +709,6 @@ const Pricing = ({
       reverseRecord: SHOW_PRIMARY_NAME && reverseRecord,
       seconds,
       records: [{ key: 'ETH', value: resolverAddress, type: 'addr', group: 'address' }],
-      clearRecords: resolverExists,
       resolverAddress,
       terms: terms.kind && terms.hash && { kind: terms.kind, hash: terms.hash },
       credit,

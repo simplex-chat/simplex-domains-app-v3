@@ -1,11 +1,25 @@
-import { describe, expect, it } from 'vitest'
-import { isHex, pad } from 'viem'
+import { act, renderHook } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { encodeFunctionData, isHex, namehash, pad, parseAbi } from 'viem'
 
-import { EMPTY_BYTES32 } from '@ensdomains/ensjs/utils'
+import { EMPTY_BYTES32, makeRegistrationCallData } from '@ensdomains/ensjs/utils'
 
-import { SelectedItemProperties } from '@app/components/pages/profile/[name]/registration/types'
+import {
+  RegistrationReducerDataItem,
+  RegistrationStep,
+  SelectedItemProperties,
+} from '@app/components/pages/profile/[name]/registration/types'
 
-import { reducer } from './useRegistrationReducer'
+import useRegistrationParams from './useRegistrationParams'
+import useRegistrationReducer, { reducer } from './useRegistrationReducer'
+
+vi.mock('@app/hooks/useReferrer')
+vi.mock('wagmi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useChainId: () => 1,
+}))
+
+const RESOLVER = '0x1111111111111111111111111111111111111111'
 
 describe('useRegistrationReducer - pricing data', () => {
   const selected: SelectedItemProperties = {
@@ -46,6 +60,90 @@ describe('useRegistrationReducer - pricing data', () => {
     })
     reducer(state, { name: 'setCredit', selected, payload: credit })
     expect(state.items[0]).toEqual(expect.objectContaining({ seconds: 63072000, credit }))
+  })
+})
+
+describe('useRegistrationReducer - records', () => {
+  const selected: SelectedItemProperties = {
+    address: '0x2222222222222222222222222222222222222222',
+    name: 'alicebob.simplex',
+    chainId: 1,
+  }
+  const clearCall = encodeFunctionData({
+    abi: parseAbi(['function clearRecords(bytes32 node)']),
+    args: [namehash(selected.name)],
+  })
+  const steps: RegistrationStep[] = ['pricing', 'profile', 'info', 'transactions', 'complete']
+  const storedBeforeUpdate = (
+    step: RegistrationStep,
+    started: boolean,
+  ): RegistrationReducerDataItem => ({
+    ...selected,
+    queue: steps,
+    stepIndex: steps.indexOf(step),
+    seconds: 63072000,
+    reverseRecord: false,
+    durationType: 'years',
+    records: [],
+    resolverAddress: RESOLVER,
+    secret: `0x${'ab'.repeat(32)}`,
+    started,
+    isMoonpayFlow: false,
+    externalTransactionId: '',
+    version: 5,
+  })
+  const open = (...items: RegistrationReducerDataItem[]) => {
+    localStorage.setItem('registration-status', JSON.stringify({ items }))
+    return renderHook(() => useRegistrationReducer(selected)).result
+  }
+  const registrationOf = (registrationData: RegistrationReducerDataItem) =>
+    makeRegistrationCallData(
+      renderHook(() =>
+        useRegistrationParams({
+          name: selected.name,
+          owner: selected.address as `0x${string}`,
+          registrationData,
+        }),
+      ).result.current,
+    )
+
+  it('a new registration starts without old records', () => {
+    const result = open()
+    act(() =>
+      result.current.dispatch({
+        name: 'setProfileData',
+        selected,
+        payload: { records: [], resolverAddress: RESOLVER },
+      }),
+    )
+    expect(registrationOf(result.current.item).data).toEqual([clearCall])
+  })
+
+  it.each(['pricing', 'profile', 'info', 'transactions'] as const)(
+    'a registration not started before the update, at the %s step, starts without old records',
+    (step) => {
+      const { item } = open(storedBeforeUpdate(step, false)).current
+      expect(registrationOf(item).data).toEqual([clearCall])
+    },
+  )
+
+  it.each(['info', 'transactions'] as const)(
+    'a registration started before the update, at the %s step, keeps the data of its commitment',
+    (step) => {
+      const stored = storedBeforeUpdate(step, true)
+      const result = open(stored)
+      expect(registrationOf(result.current.item)).toEqual(registrationOf(stored))
+      act(() => result.current.dispatch({ name: 'setStarted', selected }))
+      act(() => result.current.dispatch({ name: 'increaseStep', selected }))
+      expect(result.current.state.items).toHaveLength(1)
+      expect(registrationOf(result.current.item)).toEqual(registrationOf(stored))
+    },
+  )
+
+  it('a registration started before the update, restarted after it, starts without old records', () => {
+    const result = open(storedBeforeUpdate('transactions', true))
+    act(() => result.current.dispatch({ name: 'resetSecret', selected }))
+    expect(registrationOf(result.current.item).data).toEqual([clearCall])
   })
 })
 

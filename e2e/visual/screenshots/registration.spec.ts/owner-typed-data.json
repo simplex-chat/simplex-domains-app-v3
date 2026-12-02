@@ -88,7 +88,9 @@
         "owner": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
         "duration": "63072000",
         "resolver": "0x9a676e781a523b5d0c0e43731313a708cb607508",
-        "data": [],
+        "data": [
+          "0x3603d758a93d2a2648f022a318b827dfb8b2eb1f44ccbec9d0b3ac94920c3c55e3629777"
+        ],
         "disputeDays": "14",
         "nonce": "0",
         "deadline": "1772625602"

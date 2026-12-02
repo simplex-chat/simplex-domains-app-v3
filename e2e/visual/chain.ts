@@ -109,6 +109,7 @@ const registryAbi = parseAbi(['function setApprovalForAll(address operator, bool
 const resolverAbi = parseAbi([
   'function setText(bytes32 node, string key, string value)',
   'function text(bytes32 node, string key) view returns (string)',
+  'function recordVersions(bytes32 node) view returns (uint64)',
 ])
 const subnameRegistrarAbi = parseAbi([
   'function createSubname(bytes32 parentNode, string label) returns (bytes32)',
@@ -343,6 +344,14 @@ export const textOf = (name: string, key: string) =>
     abi: resolverAbi,
     functionName: 'text',
     args: [namehash(name), key],
+  })
+
+export const recordVersionOf = (name: string) =>
+  client.readContract({
+    address: CONTRACTS.PublicResolver,
+    abi: resolverAbi,
+    functionName: 'recordVersions',
+    args: [namehash(name)],
   })
 
 export const createSubname = async (parent: string, label: string, holder: User) => {

@@ -215,7 +215,6 @@ describe('Pricing', () => {
     name: 'alicebob.simplex',
     beautifiedName: 'alicebob.simplex',
     gracePeriodEndDate: undefined,
-    resolverExists: false,
     callback: vi.fn(),
     isPrimaryLoading: false,
     hasPrimaryName: false,

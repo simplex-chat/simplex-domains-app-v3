@@ -10,6 +10,7 @@ import {
   createSubname,
   GRACE_PERIOD_DAYS,
   holderOf,
+  recordVersionOf,
   register,
   setAllowance,
   setPublicSalesOpen,
@@ -104,6 +105,7 @@ test('registration on the payable path under the general terms', async ({ page, 
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByText('SimpleX general terms', { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, 'freshname', 'general')
+  expect(await recordVersionOf(`freshname.${TLD}`)).toBe(1n)
 })
 
 test('registration on the payable path under the community terms', async ({ page, app }) => {
@@ -168,6 +170,7 @@ test('registration from a registrar allowance while sales are closed', async ({ 
   await expect(page.getByTestId('invoice-item-0-amount-usd')).toHaveText('$100.00')
   await matchLastingScreen(page, 'allowance-complete.png')
   expect(await holderOf(label)).toBe(accountOf(PARTNER).address)
+  expect(await recordVersionOf(`${label}.${TLD}`)).toBe(1n)
 })
 
 test('registration from an allowance that is too low', async ({ page, app }) => {
@@ -224,4 +227,5 @@ test('registration from an allowance to a temporary owner', async ({ page, app }
   await expect(page.getByText(`${label}.${TLD} is registered to ${owner}.`)).toBeVisible()
   await matchLastingScreen(page, 'owner-complete.png')
   expect(await holderOf(label)).toBe(owner)
+  expect(await recordVersionOf(`${label}.${TLD}`)).toBe(1n)
 })
